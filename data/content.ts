@@ -32,11 +32,18 @@ export interface ArticleItem {
   title: string;
   category: string;
   date: string;
+  isoDate: string;
   readTime: string;
   excerpt: string;
   content: string[];
   image: string;
   imageAlt: string;
+}
+
+export interface FaqItem {
+  id: string;
+  question: string;
+  answer: string;
 }
 
 export const GALLERY_ITEMS: GalleryItem[] = [
@@ -233,6 +240,7 @@ export const ARTICLES: ArticleItem[] = [
     title: 'Mengenal Jenis Beras di Indonesia dan Karakteristik Masaknya',
     category: 'Edukasi Pangan',
     date: '12 November 2026',
+    isoDate: '2026-11-12',
     readTime: '4 menit baca',
     excerpt:
       'Memahami perbedaan tekstur pulen, pera, aroma Pandan Wangi, hingga keunggulan nutrisi beras merah dan hitam nusantara.',
@@ -250,6 +258,7 @@ export const ARTICLES: ArticleItem[] = [
     title: 'Cara Memilih Beras Berkualitas yang Bersih dan Alami',
     category: 'Panduan Konsumen',
     date: '28 Oktober 2026',
+    isoDate: '2026-10-28',
     readTime: '3 menit baca',
     excerpt:
       'Kenali ciri fisik bulir beras yang tidak menggunakan pemutih, aroma segar alami, serta tingkat keutuhan butir yang ideal.',
@@ -267,6 +276,7 @@ export const ARTICLES: ArticleItem[] = [
     title: 'Proses Panen Padi Modern untuk Menjaga Mutu Gabah',
     category: 'Teknologi Tani',
     date: '15 Oktober 2026',
+    isoDate: '2026-10-15',
     readTime: '5 menit baca',
     excerpt:
       'Bagaimana penggunaan mesin pemanen terukur mengurangi susut panen dan mempercepat pengeringan gabah petani.',
@@ -284,6 +294,7 @@ export const ARTICLES: ArticleItem[] = [
     title: 'Mengenal Pertanian Berkelanjutan di Sentra Padi Lokal',
     category: 'Keberlanjutan',
     date: '02 Oktober 2026',
+    isoDate: '2026-10-02',
     readTime: '4 menit baca',
     excerpt:
       'Praktik rotasi tanam, pemupukan organik terukur, dan efisiensi irigasi demi menjaga produktivitas tanah jangka panjang.',
@@ -301,6 +312,7 @@ export const ARTICLES: ArticleItem[] = [
     title: 'Tips Menyimpan Beras di Rumah Agar Awet dan Bebas Kutu',
     category: 'Tips Dapur',
     date: '19 September 2026',
+    isoDate: '2026-09-19',
     readTime: '3 menit baca',
     excerpt:
       'Langkah praktis memilih wadah kedap udara, mengatur kelembapan dapur, dan bahan alami pencegah kutu beras.',
@@ -311,5 +323,38 @@ export const ARTICLES: ArticleItem[] = [
     ],
     image: '/images/rice-milling.jpg',
     imageAlt: 'Beras putih segar tersimpan dalam keranjang anyaman alami setelah digiling',
+  },
+];
+
+export const FAQ_ITEMS: FaqItem[] = [
+  {
+    id: 'faq-1',
+    question: 'Apakah TaniBeras melayani pengiriman beras ke seluruh Kota dan Kabupaten Malang?',
+    answer:
+      'Ya, TaniBeras melayani pemesanan dan pengiriman khusus wilayah Kota Malang (Klojen, Blimbing, Lowokwaru, Sukun, Kedungkandang) serta Kabupaten Malang (Kepanjen, Singosari, Lawang, Karangploso, Dau, Pakis, Bululawang, dan sekitarnya). Layanan belum tersedia untuk luar wilayah Malang.',
+  },
+  {
+    id: 'faq-2',
+    question: 'Pilihan kualitas beras dan ukuran kemasan apa saja yang tersedia?',
+    answer:
+      'TaniBeras menyediakan empat varian kualitas yaitu Beras Medium II, Beras Medium I, Beras Super II, dan Beras Super I dalam pilihan kemasan higienis 5 Kg dan 10 Kg.',
+  },
+  {
+    id: 'faq-3',
+    question: 'Berapa estimasi harga beras per kg dan per karung di TaniBeras Malang?',
+    answer:
+      'Estimasi harga pasar referensi wilayah Malang berkisar mulai Rp16.500/kg (Rp82.500 per 5 Kg) untuk Beras Medium II hingga Rp17.450/kg (Rp87.250 per 5 Kg) untuk Beras Super I. Harga terbaru dan stok harian dapat langsung dikonfirmasi ke admin WhatsApp resmi 0851-9086-1712.',
+  },
+  {
+    id: 'faq-4',
+    question: 'Apakah beras TaniBeras bebas bahan pemutih dan pengawet?',
+    answer:
+      'Seluruh beras TaniBeras diproses secara modern dari gabah petani mitra dengan kadar air terjaga di bawah 14%, tanpa bahan pemutih, pewangi buatan, maupun pengawet sehingga aman dan sehat untuk konsumsi harian keluarga maupun usaha kuliner.',
+  },
+  {
+    id: 'faq-5',
+    question: 'Bagaimana cara memesan beras dan menanyakan ongkos kirim di Malang?',
+    answer:
+      'Anda cukup memilih produk serta ukuran kemasan 5 Kg atau 10 Kg pada katalog, lalu menekan tombol Tanya Harga via WhatsApp atau mengisi formulir cepat pengiriman Malang untuk terhubung langsung dengan admin kami pada jam layanan Senin–Sabtu pukul 08.00–17.00 WIB.',
   },
 ];

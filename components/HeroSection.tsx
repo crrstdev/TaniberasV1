@@ -72,6 +72,9 @@ export function HeroSection({ onOpenOrderModal }: HeroSectionProps) {
               transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
               className="text-[clamp(2.25rem,4.5vw,3.85rem)] font-bold leading-[1.08] tracking-tight text-balance max-w-2xl"
             >
+              <span className="block text-sm sm:text-base font-semibold text-[#8BC34A] mb-3 tracking-wide">
+                Jual Beras Berkualitas Kota &amp; Kabupaten Malang
+              </span>
               From Our Fields to Your Table
             </motion.h1>
 

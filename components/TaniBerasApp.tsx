@@ -12,11 +12,13 @@ import { FarmingProcess } from './FarmingProcess';
 import { AboutSection } from './AboutSection';
 import { ArticlesSection } from './ArticlesSection';
 import { ServingMalangSection } from './ServingMalangSection';
+import { FaqSection } from './FaqSection';
 import { ContactSection } from './ContactSection';
 import { Footer } from './Footer';
 import { WhatsAppOrderModal } from './WhatsAppOrderModal';
 import { SearchModal } from './SearchModal';
 import { FloatingWhatsApp } from './FloatingWhatsApp';
+import { BackToTop } from './BackToTop';
 
 export function TaniBerasApp() {
   const [orderModalOpen, setOrderModalOpen] = useState(false);
@@ -55,11 +57,13 @@ export function TaniBerasApp() {
         <AboutSection onOpenOrderModal={() => handleOpenOrder(null)} />
         <ArticlesSection />
         <ServingMalangSection onOpenOrderModal={() => handleOpenOrder(null)} />
+        <FaqSection />
         <ContactSection onOpenOrderModal={() => handleOpenOrder(null)} />
       </main>
 
       <Footer />
 
+      <BackToTop />
       <FloatingWhatsApp onOpenOrderModal={() => handleOpenOrder(null)} />
 
       {orderModalOpen && (
