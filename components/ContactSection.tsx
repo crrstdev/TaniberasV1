@@ -4,19 +4,21 @@ import React from 'react';
 import { Clock, MapPin, MessageCircle, Phone, PhoneCall } from 'lucide-react';
 import { businessConfig } from '@/businessConfig';
 import { buildWhatsAppUrl } from '@/lib/order';
+import { useLocaleContext } from './LocaleContext';
 
 interface ContactSectionProps {
   onOpenOrderModal: () => void;
 }
 
 export function ContactSection({ onOpenOrderModal }: ContactSectionProps) {
+  const { dict } = useLocaleContext();
   const waInquiryUrl = buildWhatsAppUrl(
     businessConfig.whatsapp.internationalNumber,
-    businessConfig.whatsapp.orderButtonGreeting
+    dict.whatsapp.orderGreeting
   );
   const waAdminUrl = buildWhatsAppUrl(
     businessConfig.whatsapp.internationalNumber,
-    businessConfig.whatsapp.adminGreetingMessage
+    dict.whatsapp.adminGreeting
   );
 
   return (
@@ -26,22 +28,19 @@ export function ContactSection({ onOpenOrderModal }: ContactSectionProps) {
       className="py-20 sm:py-24 bg-white border-t border-[#171D18]/8"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6">
-        {/* Top Conversion Banner */}
         <div className="rounded-2xl bg-[#173D2B] text-white p-8 sm:p-12 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div className="max-w-2xl">
             <p className="text-xs font-semibold tracking-wide text-[#8BC34A]">
-              Pemesanan &amp; Konsultasi Harga · Wilayah Malang
+              {dict.contact.eyebrow}
             </p>
             <h2
               id="contact-heading"
               className="mt-2 text-2xl sm:text-4xl font-bold tracking-tight text-balance"
             >
-              Ready to Order Quality Rice?
+              {dict.contact.title}
             </h2>
             <p className="mt-3 text-sm sm:text-base text-white/80 leading-relaxed">
-              Hubungi admin TaniBeras melalui WhatsApp untuk menanyakan harga
-              terbaru, ketersediaan stok, dan jadwal pengantaran di Kota Malang
-              maupun Kabupaten Malang.
+              {dict.contact.subtitle}
             </p>
           </div>
 
@@ -53,7 +52,7 @@ export function ContactSection({ onOpenOrderModal }: ContactSectionProps) {
               className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-full bg-[#4D8B43] hover:bg-[#5ca150] text-white text-sm font-semibold whitespace-nowrap shrink-0 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8BC34A]"
             >
               <MessageCircle className="w-4 h-4" aria-hidden="true" />
-              <span>Tanya Harga via WhatsApp</span>
+              <span>{dict.contact.askWaBtn}</span>
             </a>
 
             <a
@@ -63,12 +62,11 @@ export function ContactSection({ onOpenOrderModal }: ContactSectionProps) {
               className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full border border-white/25 bg-white/10 hover:bg-white/20 text-white text-sm font-semibold whitespace-nowrap shrink-0 transition-colors"
             >
               <PhoneCall className="w-4 h-4" aria-hidden="true" />
-              <span>Hubungi Admin</span>
+              <span>{dict.contact.contactAdminBtn}</span>
             </a>
           </div>
         </div>
 
-        {/* Clean WhatsApp-Primary Business Info (No Email, No Fictitious Office Address) */}
         <div className="mt-10 grid grid-cols-1 md:grid-cols-3 gap-6">
           <div className="rounded-2xl bg-[#F6F5EF] p-6 border border-[#171D18]/10 flex items-start gap-4">
             <span className="inline-flex items-center justify-center w-11 h-11 rounded-xl bg-white text-[#173D2B] border border-[#171D18]/10 shrink-0">
@@ -76,7 +74,7 @@ export function ContactSection({ onOpenOrderModal }: ContactSectionProps) {
             </span>
             <div>
               <p className="text-xs font-medium text-[#171D18]/60">
-                WhatsApp Resmi TaniBeras
+                {dict.contact.waOfficialLabel}
               </p>
               <a
                 href={waAdminUrl}
@@ -87,7 +85,7 @@ export function ContactSection({ onOpenOrderModal }: ContactSectionProps) {
                 {businessConfig.whatsapp.displayNumber}
               </a>
               <p className="mt-1 text-xs text-[#171D18]/65">
-                Saluran resmi informasi harga, stok, &amp; pemesanan.
+                {dict.contact.waOfficialDesc}
               </p>
             </div>
           </div>
@@ -98,13 +96,13 @@ export function ContactSection({ onOpenOrderModal }: ContactSectionProps) {
             </span>
             <div>
               <p className="text-xs font-medium text-[#171D18]/60">
-                Area Layanan Resmi
+                {dict.contact.serviceAreaLabel}
               </p>
               <p className="mt-1 text-base font-bold text-[#171D18]">
                 {businessConfig.serviceArea.shortLocation}
               </p>
               <p className="mt-1 text-xs text-[#171D18]/65">
-                Mencakup Kota Malang &amp; Kabupaten Malang.
+                {dict.contact.serviceAreaDesc}
               </p>
             </div>
           </div>
@@ -115,17 +113,17 @@ export function ContactSection({ onOpenOrderModal }: ContactSectionProps) {
             </span>
             <div>
               <p className="text-xs font-medium text-[#171D18]/60">
-                Jam Layanan Admin
+                {dict.contact.hoursLabel}
               </p>
               <p className="mt-1 text-base font-bold text-[#171D18]">
-                {businessConfig.operatingHours}
+                {dict.contact.hoursValue}
               </p>
               <button
                 type="button"
                 onClick={onOpenOrderModal}
                 className="mt-1.5 text-xs font-semibold text-[#4D8B43] hover:text-[#173D2B] underline underline-offset-4 transition-colors"
               >
-                Buka Formulir Pesanan Cepat
+                {dict.contact.openQuickForm}
               </button>
             </div>
           </div>

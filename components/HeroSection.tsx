@@ -10,14 +10,13 @@ import {
   Play,
   ShieldCheck,
   Sprout,
-  Star,
   Truck,
   Users,
   X,
 } from 'lucide-react';
 import { businessConfig } from '@/businessConfig';
-import { siteConfig } from '@/data/site-config';
 import { buildWhatsAppUrl } from '@/lib/order';
+import { useLocaleContext } from './LocaleContext';
 
 interface HeroSectionProps {
   onOpenOrderModal: () => void;
@@ -26,13 +25,14 @@ interface HeroSectionProps {
 const PARTNER_ICONS = [Users, Sprout, Building2, ShieldCheck, Truck, Award];
 
 export function HeroSection({ onOpenOrderModal }: HeroSectionProps) {
+  const { dict } = useLocaleContext();
   const prefersReducedMotion = useReducedMotion();
   const [storyOpen, setStoryOpen] = useState(false);
 
-  const marqueeItems = [...siteConfig.partners, ...siteConfig.partners];
+  const marqueeItems = [...dict.partners, ...dict.partners];
   const waDirectUrl = buildWhatsAppUrl(
     businessConfig.whatsapp.internationalNumber,
-    businessConfig.whatsapp.adminGreetingMessage
+    dict.whatsapp.adminGreeting
   );
 
   return (
@@ -44,7 +44,7 @@ export function HeroSection({ onOpenOrderModal }: HeroSectionProps) {
       <div className="absolute inset-0 z-0">
         <Image
           src="/images/hero-paddy.jpg"
-          alt="Pemandangan udara hamparan persawahan hijau Indonesia saat matahari pagi"
+          alt={dict.hero.heroImageAlt}
           fill
           priority
           sizes="100vw"
@@ -70,12 +70,12 @@ export function HeroSection({ onOpenOrderModal }: HeroSectionProps) {
               initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
-              className="text-[clamp(2.25rem,4.5vw,3.85rem)] font-bold leading-[1.08] tracking-tight text-balance max-w-2xl"
+              className="text-[clamp(2.2rem,4.3vw,3.65rem)] font-bold leading-[1.09] tracking-tight text-balance max-w-2xl"
             >
               <span className="block text-sm sm:text-base font-semibold text-[#8BC34A] mb-3 tracking-wide">
-                Jual Beras Berkualitas Kota &amp; Kabupaten Malang
+                {dict.hero.eyebrow}
               </span>
-              From Our Fields to Your Table
+              {dict.hero.h1}
             </motion.h1>
 
             <motion.p
@@ -84,8 +84,7 @@ export function HeroSection({ onOpenOrderModal }: HeroSectionProps) {
               transition={{ duration: 0.55, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
               className="mt-5 text-base sm:text-lg text-white/88 leading-relaxed max-w-xl"
             >
-              Menghadirkan beras berkualitas dari hasil pertanian pilihan untuk
-              keluarga dan pelaku usaha di Kota Malang &amp; Kabupaten Malang.
+              {dict.hero.subheadline}
             </motion.p>
 
             {/* Primary & Secondary CTAs */}
@@ -99,7 +98,7 @@ export function HeroSection({ onOpenOrderModal }: HeroSectionProps) {
                 href="#produk"
                 className="inline-flex items-center gap-3 pl-6 pr-2.5 py-2.5 rounded-full bg-[#4D8B43] hover:bg-[#5ca150] text-white text-sm font-semibold whitespace-nowrap shrink-0 shadow-lg shadow-black/20 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8BC34A]"
               >
-                <span>Jelajahi Produk</span>
+                <span>{dict.hero.exploreCta}</span>
                 <span className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-white text-[#173D2B]">
                   <ArrowRight className="w-4 h-4" />
                 </span>
@@ -111,48 +110,42 @@ export function HeroSection({ onOpenOrderModal }: HeroSectionProps) {
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 px-6 py-3 rounded-full border border-white/35 bg-white/10 hover:bg-white/20 backdrop-blur-sm text-white text-sm font-semibold whitespace-nowrap shrink-0 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
               >
-                <span>Hubungi Kami</span>
+                <span>{dict.hero.contactCta}</span>
               </a>
             </motion.div>
 
-            {/* Rating, Farmers, Harvest Volume & Quality Summary */}
+            {/* Honest Quality & Service Summary (No fabricated review counts or ratings) */}
             <motion.div
               initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.55, delay: 0.22, ease: [0.16, 1, 0.3, 1] }}
-              className="mt-8 pt-6 border-t border-white/15 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm text-white/90"
+              className="mt-8 pt-6 border-t border-white/15 flex flex-wrap items-center gap-x-6 gap-y-3 text-xs sm:text-sm text-white/90"
             >
-              <div className="flex items-center gap-2">
-                <span className="text-xl font-bold font-mono tabular-nums text-white">
-                  {siteConfig.heroStats.rating}
-                </span>
-                <Star className="w-4 h-4 fill-[#8BC34A] text-[#8BC34A]" aria-hidden="true" />
-                <span className="text-white/75 text-xs sm:text-sm">
-                  {siteConfig.heroStats.reviewCount}
-                </span>
+              <div className="font-medium text-white/95">
+                {dict.hero.partnerSummary}
               </div>
               <span aria-hidden="true" className="hidden sm:inline text-white/30">
                 ·
               </span>
-              <div className="text-xs sm:text-sm font-medium text-white/90">
-                {siteConfig.heroStats.partnerFarmers}
+              <div className="font-medium text-white/90">
+                {dict.hero.qualityBadge}
               </div>
               <span aria-hidden="true" className="hidden sm:inline text-white/30">
                 ·
               </span>
-              <div className="text-xs sm:text-sm font-medium text-white/90">
-                {siteConfig.heroStats.harvestQuality}
+              <div className="font-medium text-[#C9F09F]">
+                {dict.hero.harvestSummary}
               </div>
             </motion.div>
           </div>
 
-          {/* Right Column: Floating Farmer & Quality Cards matching reference */}
+          {/* Right Column: Floating Farmer & Quality Cards */}
           <div className="lg:col-span-5 grid grid-cols-1 sm:grid-cols-2 gap-4 items-stretch">
             {/* Floating Card 1: Farmer Photo */}
             <div className="animate-float-slow relative rounded-2xl overflow-hidden min-h-[210px] sm:min-h-[225px] bg-[#173D2B] shadow-2xl border border-white/15 group">
               <Image
                 src="/images/farmer-field.jpg"
-                alt="Petani mitra TaniBeras memeriksa bulir padi di sawah"
+                alt={dict.hero.farmerImageAlt}
                 fill
                 sizes="(max-width: 640px) 100vw, 240px"
                 referrerPolicy="no-referrer"
@@ -165,14 +158,14 @@ export function HeroSection({ onOpenOrderModal }: HeroSectionProps) {
               <button
                 type="button"
                 onClick={() => setStoryOpen(true)}
-                aria-label="Lihat cerita kualitas panen petani mitra"
+                aria-label={dict.hero.storyBtnAria}
                 className="absolute inset-0 flex flex-col items-center justify-center p-4 text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8BC34A]"
               >
                 <span className="inline-flex items-center justify-center w-11 h-11 rounded-full bg-white/90 text-[#173D2B] shadow-lg transition-transform duration-200 group-hover:scale-110">
                   <Play className="w-4 h-4 fill-current ml-0.5" />
                 </span>
                 <span className="mt-auto text-xs font-medium text-white/95 text-left w-full">
-                  Cerita Panen Petani Mitra
+                  {dict.hero.storyCaption}
                 </span>
               </button>
             </div>
@@ -185,29 +178,28 @@ export function HeroSection({ onOpenOrderModal }: HeroSectionProps) {
                 </div>
                 <div>
                   <p className="text-sm font-semibold leading-snug text-white">
-                    Standar Beras Pilihan
+                    {dict.hero.qualityCardTitle}
                   </p>
                   <p className="text-xs text-white/75 mt-0.5">
-                    {siteConfig.heroStats.harvestSummary}
+                    {dict.hero.harvestSummary}
                   </p>
                 </div>
               </div>
 
               <p className="mt-4 text-xs sm:text-[13px] leading-relaxed text-white/85">
-                Gabah disortir ketat dengan kadar air terjaga &lt; 14%, tanpa
-                pemutih, menghasilkan nasi pulen alami dan bersih.
+                {dict.hero.qualityCardDesc}
               </p>
 
               <div className="mt-4 pt-3 border-t border-white/15 flex items-center justify-between text-xs">
                 <span className="text-[#8BC34A] font-medium">
-                  Mutu Terjaga · Siap Kirim
+                  {dict.hero.qualityCardFooter}
                 </span>
                 <button
                   type="button"
                   onClick={onOpenOrderModal}
                   className="text-white hover:text-[#8BC34A] font-semibold underline underline-offset-4 transition-colors"
                 >
-                  Pesan
+                  {dict.hero.orderShortCta}
                 </button>
               </div>
             </div>
@@ -218,8 +210,8 @@ export function HeroSection({ onOpenOrderModal }: HeroSectionProps) {
       {/* Bottom Trusted Partners Marquee Strip */}
       <div className="relative z-10 bg-[#132F22]/88 backdrop-blur-md border-t border-white/12 py-4 overflow-hidden">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 mb-2 flex items-center justify-between text-[11px] text-white/65">
-          <span>Jaringan Ekosistem Agrikultur Terintegrasi</span>
-          <span>Mitra Placeholder yang Dapat Disesuaikan</span>
+          <span>{dict.hero.ecosystemLabel}</span>
+          <span>{dict.hero.ecosystemNote}</span>
         </div>
         <div className="relative flex overflow-hidden">
           <div className="flex items-center gap-10 sm:gap-14 animate-marquee whitespace-nowrap pr-10 sm:pr-14">
@@ -263,7 +255,7 @@ export function HeroSection({ onOpenOrderModal }: HeroSectionProps) {
             <div className="relative aspect-video bg-[#173D2B]">
               <Image
                 src="/images/farmer-field.jpg"
-                alt="Petani mitra memeriksa mutu bulir padi sebelum panen"
+                alt={dict.hero.farmerImageAlt}
                 fill
                 sizes="(max-width: 640px) 100vw, 512px"
                 referrerPolicy="no-referrer"
@@ -272,7 +264,7 @@ export function HeroSection({ onOpenOrderModal }: HeroSectionProps) {
               <button
                 type="button"
                 onClick={() => setStoryOpen(false)}
-                aria-label="Tutup cerita lapangan"
+                aria-label={dict.hero.storyModalCloseAria}
                 className="absolute top-3 right-3 inline-flex items-center justify-center w-9 h-9 rounded-full bg-black/60 text-white hover:bg-black/80 transition-colors"
               >
                 <X className="w-4 h-4" />
@@ -280,20 +272,16 @@ export function HeroSection({ onOpenOrderModal }: HeroSectionProps) {
             </div>
             <div className="p-6">
               <p className="text-xs font-medium text-[#4D8B43]">
-                Kemitraan Lapangan · TaniBeras
+                {dict.hero.storyModalEyebrow}
               </p>
               <h2
                 id="field-story-title"
                 className="mt-1 text-xl font-bold text-[#171D18]"
               >
-                Dari Lahan Petani Mitra ke Dapur Keluarga
+                {dict.hero.storyModalTitle}
               </h2>
               <p className="mt-3 text-sm leading-relaxed text-[#171D18]/75">
-                Setiap musim tanam, tim agronomi TaniBeras mendampingi kelompok
-                tani mulai dari pemilihan benih bersertifikat, pengairan
-                teratur, hingga panen serentak. Gabah segera diproses di
-                fasilitas penggilingan modern sehingga kesegaran dan aroma
-                beras tetap terjaga saat tiba di rumah Anda.
+                {dict.hero.storyModalBody}
               </p>
               <div className="mt-5 flex items-center justify-end gap-3">
                 <button
@@ -301,7 +289,7 @@ export function HeroSection({ onOpenOrderModal }: HeroSectionProps) {
                   onClick={() => setStoryOpen(false)}
                   className="px-4 py-2 rounded-full text-sm font-medium text-[#171D18]/75 hover:bg-[#F6F5EF] transition-colors"
                 >
-                  Tutup
+                  {dict.hero.storyModalClose}
                 </button>
                 <button
                   type="button"
@@ -311,7 +299,7 @@ export function HeroSection({ onOpenOrderModal }: HeroSectionProps) {
                   }}
                   className="px-5 py-2 rounded-full bg-[#4D8B43] hover:bg-[#3f7537] text-white text-sm font-semibold transition-colors"
                 >
-                  Pesan Beras Sekarang
+                  {dict.hero.storyModalCta}
                 </button>
               </div>
             </div>

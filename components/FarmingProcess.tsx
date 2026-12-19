@@ -12,7 +12,7 @@ import {
   Truck,
   Wheat,
 } from 'lucide-react';
-import { FARMING_STAGES } from '@/data/content';
+import { useLocaleContext } from './LocaleContext';
 
 const STAGE_ICONS = {
   shovel: Shovel,
@@ -25,10 +25,11 @@ const STAGE_ICONS = {
 } as const;
 
 export function FarmingProcess() {
+  const { dict } = useLocaleContext();
   const [activeStep, setActiveStep] = useState<number>(1);
+  const stages = dict.farming.stages;
   const currentStage =
-    FARMING_STAGES.find((stage) => stage.step === activeStep) ??
-    FARMING_STAGES[0]!;
+    stages.find((stage) => stage.step === activeStep) ?? stages[0]!;
   const ActiveIcon = STAGE_ICONS[currentStage.iconName];
 
   return (
@@ -39,22 +40,19 @@ export function FarmingProcess() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6">
         <div className="max-w-2xl">
           <p className="text-xs font-semibold tracking-wide text-[#4D8B43]">
-            Perjalanan Produksi Beras
+            {dict.farming.eyebrow}
           </p>
           <h2
             id="farming-process-heading"
             className="mt-2 text-2xl sm:text-4xl font-bold tracking-tight text-[#171D18] text-balance"
           >
-            Ketelusuran Penuh dari Sawah ke Meja Makan
+            {dict.farming.title}
           </h2>
           <p className="mt-3 text-sm sm:text-base text-[#171D18]/70 leading-relaxed">
-            Klik setiap tahapan di bawah untuk melihat bagaimana kami menjaga
-            kesegaran, kebersihan, dan keaslian beras di sepanjang rantai
-            produksi.
+            {dict.farming.subtitle}
           </p>
         </div>
 
-        {/* Interactive 7-Stage Horizontal Timeline */}
         <div className="mt-10 relative">
           <div
             aria-hidden="true"
@@ -63,10 +61,10 @@ export function FarmingProcess() {
 
           <div
             role="tablist"
-            aria-label="Tahapan proses pertanian beras"
+            aria-label={dict.farming.tablistAria}
             className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3 relative"
           >
-            {FARMING_STAGES.map((stage) => {
+            {stages.map((stage) => {
               const Icon = STAGE_ICONS[stage.iconName];
               const isActive = stage.step === activeStep;
               return (
@@ -92,7 +90,7 @@ export function FarmingProcess() {
                     <Icon className="w-5 h-5" aria-hidden="true" />
                   </span>
                   <span className="mt-3 text-[11px] font-mono font-semibold text-[#4D8B43] tabular-nums">
-                    Tahap 0{stage.step}
+                    {dict.farming.stagePrefix} 0{stage.step}
                   </span>
                   <span
                     className={`mt-0.5 text-xs sm:text-sm font-semibold leading-snug ${
@@ -107,10 +105,9 @@ export function FarmingProcess() {
           </div>
         </div>
 
-        {/* Active Stage Detail Card */}
         <div
           role="tabpanel"
-          aria-label={`Detail ${currentStage.title}`}
+          aria-label={currentStage.title}
           className="mt-8 rounded-2xl overflow-hidden bg-[#F6F5EF] border border-[#171D18]/10 grid grid-cols-1 lg:grid-cols-12 items-stretch"
         >
           <div className="lg:col-span-6 relative min-h-[260px] lg:min-h-[340px] bg-[#173D2B]">
@@ -131,7 +128,8 @@ export function FarmingProcess() {
                   <ActiveIcon className="w-4 h-4" aria-hidden="true" />
                 </span>
                 <span className="font-mono tabular-nums">
-                  Tahap 0{currentStage.step} dari 0{FARMING_STAGES.length}
+                  {dict.farming.stagePrefix} 0{currentStage.step}{' '}
+                  {dict.farming.stageOf} 0{stages.length}
                 </span>
               </div>
 
@@ -160,19 +158,17 @@ export function FarmingProcess() {
                   onClick={() => setActiveStep((prev) => Math.max(1, prev - 1))}
                   className="px-3.5 py-1.5 rounded-full border border-[#171D18]/15 text-xs font-semibold text-[#171D18] hover:bg-white disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
                 >
-                  Sebelumnya
+                  {dict.farming.prevBtn}
                 </button>
                 <button
                   type="button"
-                  disabled={activeStep === FARMING_STAGES.length}
+                  disabled={activeStep === stages.length}
                   onClick={() =>
-                    setActiveStep((prev) =>
-                      Math.min(FARMING_STAGES.length, prev + 1)
-                    )
+                    setActiveStep((prev) => Math.min(stages.length, prev + 1))
                   }
                   className="px-3.5 py-1.5 rounded-full bg-[#173D2B] text-white text-xs font-semibold hover:bg-[#1f513a] disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
                 >
-                  Berikutnya
+                  {dict.farming.nextBtn}
                 </button>
               </div>
             </div>

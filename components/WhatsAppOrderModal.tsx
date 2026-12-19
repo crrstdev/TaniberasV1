@@ -14,11 +14,11 @@ import {
 } from 'lucide-react';
 import { businessConfig } from '@/businessConfig';
 import {
-  getPriceTypeLabel,
   PACKAGING_WEIGHTS_KG,
   RICE_PRODUCTS,
   type RiceProduct,
 } from '@/data/products';
+import { getLocalizedProduct } from '@/data/translations';
 import { calculatePackagePrice, formatRupiah } from '@/lib/catalog';
 import {
   buildWhatsAppInquiryMessage,
@@ -28,6 +28,7 @@ import {
   type MalangRegion,
   type OrderValidationResult,
 } from '@/lib/order';
+import { useLocaleContext } from './LocaleContext';
 
 interface WhatsAppOrderModalProps {
   isOpen: boolean;
@@ -44,6 +45,7 @@ export function WhatsAppOrderModal({
   initialQuantity = 1,
   onClose,
 }: WhatsAppOrderModalProps) {
+  const { locale, dict } = useLocaleContext();
   const [selectedProductId, setSelectedProductId] = useState<string>(
     initialProduct?.id ?? RICE_PRODUCTS[0]!.id
   );
@@ -66,6 +68,7 @@ export function WhatsAppOrderModal({
       RICE_PRODUCTS[0]!,
     [selectedProductId]
   );
+  const localizedActive = getLocalizedProduct(activeProduct, locale);
 
   const perBagPrice = calculatePackagePrice(activeProduct.pricePerKg, weightKg);
   const estimatedTotal = calculateOrderTotal(
@@ -73,12 +76,15 @@ export function WhatsAppOrderModal({
     weightKg,
     quantityBags
   );
-  const priceTypeLabel = getPriceTypeLabel(activeProduct.priceType);
+  const priceTypeLabel =
+    activeProduct.priceType === 'market_estimate'
+      ? dict.catalog.marketEstimateLabel
+      : dict.catalog.confirmedPriceLabel;
 
   const formattedMessage = useMemo(
     () =>
       buildWhatsAppInquiryMessage({
-        productName: activeProduct.name,
+        productName: localizedActive.name,
         weightKg,
         quantityBags,
         pricePerKg: activeProduct.pricePerKg,
@@ -88,9 +94,11 @@ export function WhatsAppOrderModal({
         customerWhatsapp,
         deliveryAddress,
         notes,
+        locale,
       }),
     [
       activeProduct,
+      localizedActive.name,
       weightKg,
       quantityBags,
       region,
@@ -98,6 +106,7 @@ export function WhatsAppOrderModal({
       customerWhatsapp,
       deliveryAddress,
       notes,
+      locale,
     ]
   );
 
@@ -106,27 +115,31 @@ export function WhatsAppOrderModal({
       buildWhatsAppUrl(
         businessConfig.whatsapp.internationalNumber,
         buildWhatsAppInquiryMessage({
-          productName: activeProduct.name,
+          productName: localizedActive.name,
           weightKg,
           quantityBags,
           pricePerKg: activeProduct.pricePerKg,
           priceType: activeProduct.priceType,
           region,
+          locale,
         })
       ),
-    [activeProduct, weightKg, quantityBags, region]
+    [activeProduct, localizedActive.name, weightKg, quantityBags, region, locale]
   );
 
   if (!isOpen) return null;
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const validation = validateInquiryForm({
-      customerName,
-      customerWhatsapp,
-      deliveryAddress,
-      quantityBags,
-    });
+    const validation = validateInquiryForm(
+      {
+        customerName,
+        customerWhatsapp,
+        deliveryAddress,
+        quantityBags,
+      },
+      locale
+    );
 
     if (!validation.valid) {
       setErrors(validation.errors);
@@ -168,24 +181,23 @@ export function WhatsAppOrderModal({
         className="bg-white rounded-2xl max-w-3xl w-full max-h-[92vh] overflow-y-auto shadow-2xl border border-[#171D18]/10"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Header */}
         <div className="sticky top-0 z-10 bg-white/95 backdrop-blur-sm border-b border-[#171D18]/10 px-6 py-4 flex items-center justify-between gap-4">
           <div>
             <p className="text-xs font-semibold text-[#4D8B43]">
-              TaniBeras · Khusus Wilayah Malang
+              {dict.orderModal.eyebrow}
             </p>
             <h2
               id="order-modal-title"
               className="text-lg sm:text-xl font-bold text-[#171D18]"
             >
-              Tanya Harga &amp; Pesan via WhatsApp
+              {dict.orderModal.title}
             </h2>
           </div>
 
           <button
             type="button"
             onClick={onClose}
-            aria-label="Tutup formulir pemesanan"
+            aria-label={dict.orderModal.closeAria}
             className="inline-flex items-center justify-center w-9 h-9 rounded-full bg-[#F6F5EF] text-[#171D18] hover:bg-[#EAE8DF] transition-colors"
           >
             <X className="w-4 h-4" />
@@ -194,14 +206,13 @@ export function WhatsAppOrderModal({
 
         <form onSubmit={handleSubmit} noValidate className="p-6">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            {/* Left Column: Product, Packaging, Region & Malang Delivery Details */}
             <div className="lg:col-span-7 space-y-4">
               <div>
                 <label
                   htmlFor="order-product"
                   className="block text-xs font-semibold text-[#171D18] mb-1.5"
                 >
-                  Pilih Produk Beras
+                  {dict.orderModal.productLabel}
                 </label>
                 <select
                   id="order-product"
@@ -212,18 +223,21 @@ export function WhatsAppOrderModal({
                   }}
                   className="w-full rounded-xl border border-[#171D18]/15 bg-[#F6F5EF]/50 px-3.5 py-2.5 text-sm text-[#171D18] focus:outline-none focus:ring-2 focus:ring-[#4D8B43]"
                 >
-                  {RICE_PRODUCTS.map((product) => (
-                    <option key={product.id} value={product.id}>
-                      {product.name} ({formatRupiah(product.pricePerKg)}/kg)
-                    </option>
-                  ))}
+                  {RICE_PRODUCTS.map((product) => {
+                    const localized = getLocalizedProduct(product, locale);
+                    return (
+                      <option key={product.id} value={product.id}>
+                        {localized.name} ({formatRupiah(product.pricePerKg)}/kg)
+                      </option>
+                    );
+                  })}
                 </select>
               </div>
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <span className="block text-xs font-semibold text-[#171D18] mb-1.5">
-                    Pilih Kemasan
+                    {dict.orderModal.packagingLabel}
                   </span>
                   <div className="grid grid-cols-2 gap-2">
                     {PACKAGING_WEIGHTS_KG.map((weight) => {
@@ -255,7 +269,7 @@ export function WhatsAppOrderModal({
                     htmlFor="order-quantity"
                     className="block text-xs font-semibold text-[#171D18] mb-1.5"
                   >
-                    Jumlah (Karung)
+                    {dict.orderModal.quantityLabel}
                   </label>
                   <div className="flex items-center rounded-xl border border-[#171D18]/15 bg-white">
                     <button
@@ -264,7 +278,7 @@ export function WhatsAppOrderModal({
                         setQuantityBags((q) => Math.max(1, q - 1));
                         setSubmittedUrl(null);
                       }}
-                      aria-label="Kurangi jumlah"
+                      aria-label={dict.orderModal.decreaseAria}
                       className="p-2.5 text-[#171D18] hover:bg-[#F6F5EF] rounded-l-xl transition-colors"
                     >
                       <Minus className="w-4 h-4" />
@@ -289,7 +303,7 @@ export function WhatsAppOrderModal({
                         setQuantityBags((q) => q + 1);
                         setSubmittedUrl(null);
                       }}
-                      aria-label="Tambah jumlah"
+                      aria-label={dict.orderModal.increaseAria}
                       className="p-2.5 text-[#171D18] hover:bg-[#F6F5EF] rounded-r-xl transition-colors"
                     >
                       <Plus className="w-4 h-4" />
@@ -298,13 +312,12 @@ export function WhatsAppOrderModal({
                 </div>
               </div>
 
-              {/* Wilayah Pengiriman Terbatas Malang Only */}
               <div>
                 <label
                   htmlFor="order-region"
                   className="block text-xs font-semibold text-[#171D18] mb-1.5"
                 >
-                  Wilayah Pengiriman (Khusus Malang)
+                  {dict.orderModal.regionLabel}
                 </label>
                 <div className="relative">
                   <MapPin
@@ -320,12 +333,16 @@ export function WhatsAppOrderModal({
                     }}
                     className="w-full rounded-xl border border-[#171D18]/15 bg-white pl-10 pr-3.5 py-2.5 text-sm font-medium text-[#171D18] focus:outline-none focus:ring-2 focus:ring-[#4D8B43]"
                   >
-                    <option value="Kota Malang">Kota Malang</option>
-                    <option value="Kabupaten Malang">Kabupaten Malang</option>
+                    <option value="Kota Malang">
+                      {dict.orderModal.regionKota}
+                    </option>
+                    <option value="Kabupaten Malang">
+                      {dict.orderModal.regionKabupaten}
+                    </option>
                   </select>
                 </div>
                 <p className="mt-1 text-[11px] text-[#171D18]/60">
-                  {businessConfig.serviceArea.deliveryNotice}
+                  {dict.catalog.deliveryNotice}
                 </p>
               </div>
 
@@ -334,7 +351,8 @@ export function WhatsAppOrderModal({
                   htmlFor="order-name"
                   className="block text-xs font-semibold text-[#171D18] mb-1.5"
                 >
-                  Nama Pelanggan <span className="text-red-600">*</span>
+                  {dict.orderModal.nameLabel}{' '}
+                  <span className="text-red-600">*</span>
                 </label>
                 <input
                   id="order-name"
@@ -345,7 +363,7 @@ export function WhatsAppOrderModal({
                     setCustomerName(e.target.value);
                     setSubmittedUrl(null);
                   }}
-                  placeholder="Contoh: Budi Santoso"
+                  placeholder={dict.orderModal.namePlaceholder}
                   className="w-full rounded-xl border border-[#171D18]/15 px-3.5 py-2.5 text-sm text-[#171D18] placeholder:text-[#171D18]/40 focus:outline-none focus:ring-2 focus:ring-[#4D8B43]"
                 />
                 {errors.customerName && (
@@ -360,7 +378,8 @@ export function WhatsAppOrderModal({
                   htmlFor="order-phone"
                   className="block text-xs font-semibold text-[#171D18] mb-1.5"
                 >
-                  Nomor WhatsApp <span className="text-red-600">*</span>
+                  {dict.orderModal.phoneLabel}{' '}
+                  <span className="text-red-600">*</span>
                 </label>
                 <input
                   id="order-phone"
@@ -371,7 +390,7 @@ export function WhatsAppOrderModal({
                     setCustomerWhatsapp(e.target.value);
                     setSubmittedUrl(null);
                   }}
-                  placeholder="Contoh: 085190861712"
+                  placeholder={dict.orderModal.phonePlaceholder}
                   className="w-full rounded-xl border border-[#171D18]/15 px-3.5 py-2.5 text-sm font-mono text-[#171D18] placeholder:font-sans placeholder:text-[#171D18]/40 focus:outline-none focus:ring-2 focus:ring-[#4D8B43]"
                 />
                 {errors.customerWhatsapp && (
@@ -386,7 +405,8 @@ export function WhatsAppOrderModal({
                   htmlFor="order-address"
                   className="block text-xs font-semibold text-[#171D18] mb-1.5"
                 >
-                  Alamat Pengiriman (Malang) <span className="text-red-600">*</span>
+                  {dict.orderModal.addressLabel}{' '}
+                  <span className="text-red-600">*</span>
                 </label>
                 <textarea
                   id="order-address"
@@ -397,7 +417,7 @@ export function WhatsAppOrderModal({
                     setDeliveryAddress(e.target.value);
                     setSubmittedUrl(null);
                   }}
-                  placeholder="Kelurahan, kecamatan, area tujuan di Kota/Kabupaten Malang"
+                  placeholder={dict.orderModal.addressPlaceholder}
                   className="w-full rounded-xl border border-[#171D18]/15 px-3.5 py-2.5 text-sm text-[#171D18] placeholder:text-[#171D18]/40 focus:outline-none focus:ring-2 focus:ring-[#4D8B43]"
                 />
                 {errors.deliveryAddress && (
@@ -412,7 +432,7 @@ export function WhatsAppOrderModal({
                   htmlFor="order-notes"
                   className="block text-xs font-semibold text-[#171D18] mb-1.5"
                 >
-                  Catatan Tambahan (Opsional)
+                  {dict.orderModal.notesLabel}
                 </label>
                 <input
                   id="order-notes"
@@ -422,18 +442,17 @@ export function WhatsAppOrderModal({
                     setNotes(e.target.value);
                     setSubmittedUrl(null);
                   }}
-                  placeholder="Misal: tanya stok pengiriman hari ini"
+                  placeholder={dict.orderModal.notesPlaceholder}
                   className="w-full rounded-xl border border-[#171D18]/15 px-3.5 py-2.5 text-sm text-[#171D18] placeholder:text-[#171D18]/40 focus:outline-none focus:ring-2 focus:ring-[#4D8B43]"
                 />
               </div>
             </div>
 
-            {/* Right Column: Calculation Summary & WhatsApp Preview */}
             <div className="lg:col-span-5 flex flex-col justify-between rounded-2xl bg-[#F6F5EF] p-5 border border-[#171D18]/10">
               <div>
                 <div className="flex items-center justify-between gap-2">
                   <h3 className="text-sm font-bold text-[#173D2B]">
-                    Ringkasan Estimasi
+                    {dict.orderModal.summaryTitle}
                   </h3>
                   <span className="text-[11px] font-medium text-[#4D8B43]">
                     {priceTypeLabel}
@@ -442,34 +461,44 @@ export function WhatsAppOrderModal({
 
                 <dl className="mt-4 space-y-2.5 text-xs sm:text-sm">
                   <div className="flex justify-between gap-2">
-                    <dt className="text-[#171D18]/65">Produk</dt>
+                    <dt className="text-[#171D18]/65">
+                      {dict.orderModal.productRow}
+                    </dt>
                     <dd className="font-semibold text-[#171D18] text-right">
-                      {activeProduct.name}
+                      {localizedActive.name}
                     </dd>
                   </div>
                   <div className="flex justify-between gap-2">
-                    <dt className="text-[#171D18]/65">Acuan per Kg</dt>
+                    <dt className="text-[#171D18]/65">
+                      {dict.orderModal.perKgRow}
+                    </dt>
                     <dd className="font-mono text-[#171D18] tabular-nums">
                       {formatRupiah(activeProduct.pricePerKg)}/kg
                     </dd>
                   </div>
                   <div className="flex justify-between gap-2">
                     <dt className="text-[#171D18]/65">
-                      Kemasan ({weightKg} Kg)
+                      {dict.orderModal.packageRow} ({weightKg} Kg)
                     </dt>
                     <dd className="font-mono font-semibold text-[#171D18] tabular-nums">
-                      {formatRupiah(perBagPrice)}/karung
+                      {formatRupiah(perBagPrice)}
+                      {dict.catalog.perBagUnit}
                     </dd>
                   </div>
                   <div className="flex justify-between gap-2">
-                    <dt className="text-[#171D18]/65">Jumlah</dt>
+                    <dt className="text-[#171D18]/65">
+                      {dict.orderModal.qtyRow}
+                    </dt>
                     <dd className="font-mono font-semibold text-[#171D18] tabular-nums">
-                      {quantityBags} Karung
+                      {quantityBags}{' '}
+                      {quantityBags === 1
+                        ? dict.orderModal.bagWord
+                        : dict.orderModal.bagsWord}
                     </dd>
                   </div>
                   <div className="pt-2.5 border-t border-[#171D18]/12 flex justify-between gap-2 items-baseline">
                     <dt className="font-semibold text-[#171D18]">
-                      Estimasi Total
+                      {dict.orderModal.totalRow}
                     </dt>
                     <dd className="text-lg font-bold text-[#173D2B] font-mono tabular-nums">
                       {formatRupiah(estimatedTotal)}
@@ -478,13 +507,13 @@ export function WhatsAppOrderModal({
                 </dl>
 
                 <p className="mt-2.5 text-[11px] text-[#171D18]/60 leading-relaxed">
-                  {businessConfig.priceDisclaimer}
+                  {dict.catalog.priceDisclaimer}
                 </p>
 
                 <div className="mt-4">
                   <div className="flex items-center justify-between mb-1.5">
                     <span className="text-xs font-semibold text-[#171D18]/70">
-                      Pratinjau Pesan WhatsApp
+                      {dict.orderModal.previewLabel}
                     </span>
                     <button
                       type="button"
@@ -494,12 +523,12 @@ export function WhatsAppOrderModal({
                       {copied ? (
                         <>
                           <Check className="w-3.5 h-3.5" />
-                          <span>Tersalin</span>
+                          <span>{dict.orderModal.copiedBtn}</span>
                         </>
                       ) : (
                         <>
                           <Copy className="w-3.5 h-3.5" />
-                          <span>Salin Pesan</span>
+                          <span>{dict.orderModal.copyBtn}</span>
                         </>
                       )}
                     </button>
@@ -516,7 +545,7 @@ export function WhatsAppOrderModal({
                   className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-[#4D8B43] hover:bg-[#3f7537] text-white text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#173D2B]"
                 >
                   <MessageCircle className="w-4 h-4" aria-hidden="true" />
-                  <span>Tanya Harga via WhatsApp</span>
+                  <span>{dict.orderModal.submitBtn}</span>
                 </button>
 
                 <a
@@ -525,7 +554,10 @@ export function WhatsAppOrderModal({
                   rel="noopener noreferrer"
                   className="w-full inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full border border-[#173D2B]/25 bg-white hover:bg-[#EAE8DF] text-[#173D2B] text-xs font-semibold transition-colors"
                 >
-                  <span>Hubungi Admin Langsung ({businessConfig.whatsapp.displayNumber})</span>
+                  <span>
+                    {dict.orderModal.directAdminBtn} (
+                    {businessConfig.whatsapp.displayNumber})
+                  </span>
                 </a>
 
                 {submittedUrl && (
@@ -535,7 +567,7 @@ export function WhatsAppOrderModal({
                   >
                     <div className="flex items-center gap-1.5 font-semibold">
                       <CheckCircle2 className="w-4 h-4 text-[#4D8B43]" />
-                      <span>Pesan WhatsApp siap dikirim!</span>
+                      <span>{dict.orderModal.readyTitle}</span>
                     </div>
                     <a
                       ref={waAnchorRef}
@@ -544,7 +576,7 @@ export function WhatsAppOrderModal({
                       rel="noopener noreferrer"
                       className="mt-1.5 inline-flex items-center gap-1.5 font-semibold text-[#173D2B] underline underline-offset-4 hover:text-[#4D8B43]"
                     >
-                      <span>Buka WhatsApp Sekarang</span>
+                      <span>{dict.orderModal.openWaLink}</span>
                       <ExternalLink className="w-3.5 h-3.5" />
                     </a>
                   </div>

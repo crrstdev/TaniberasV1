@@ -1,28 +1,38 @@
 import type { MetadataRoute } from 'next';
+import { SITE_URL } from '@/lib/i18n';
 
 export default function robots(): MetadataRoute.Robots {
-  const baseUrl = (process.env.APP_URL || 'https://taniberas.com').replace(
-    /\/+$/,
-    ''
-  );
-
   return {
     rules: [
       {
         userAgent: '*',
-        allow: '/',
+        allow: [
+          '/',
+          '/id',
+          '/en',
+          '/images/',
+          '/favicon.ico',
+          '/favicon.svg',
+          '/favicon-32x32.png',
+          '/favicon-48x48.png',
+          '/apple-touch-icon.png',
+          '/android-chrome-192x192.png',
+          '/android-chrome-512x512.png',
+          '/site.webmanifest',
+        ],
         disallow: ['/api/'],
       },
       {
         userAgent: 'Googlebot',
         allow: '/',
+        disallow: ['/api/'],
       },
       {
         userAgent: 'Googlebot-Image',
-        allow: '/images/',
+        allow: '/',
       },
     ],
-    sitemap: `${baseUrl}/sitemap.xml`,
-    host: baseUrl,
+    sitemap: `${SITE_URL}/sitemap.xml`,
+    host: SITE_URL,
   };
 }

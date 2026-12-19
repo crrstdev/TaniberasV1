@@ -2,8 +2,10 @@
 
 import React, { useEffect, useState } from 'react';
 import { ArrowUp } from 'lucide-react';
+import { useLocaleContext } from './LocaleContext';
 
 export function BackToTop() {
+  const { dict } = useLocaleContext();
   const [visible, setVisible] = useState(false);
   const [progress, setProgress] = useState(0);
 
@@ -12,7 +14,8 @@ export function BackToTop() {
       const scrollTop = window.scrollY;
       const docHeight =
         document.documentElement.scrollHeight - window.innerHeight;
-      const ratio = docHeight > 0 ? Math.min(1, Math.max(0, scrollTop / docHeight)) : 0;
+      const ratio =
+        docHeight > 0 ? Math.min(1, Math.max(0, scrollTop / docHeight)) : 0;
 
       setVisible(scrollTop > 360);
       setProgress(ratio);
@@ -53,8 +56,8 @@ export function BackToTop() {
       <button
         type="button"
         onClick={handleScrollToTop}
-        aria-label="Kembali ke atas halaman"
-        title="Kembali ke atas"
+        aria-label={dict.floating.backToTopAria}
+        title={dict.floating.backToTopTitle}
         tabIndex={visible ? 0 : -1}
         aria-hidden={!visible}
         className="group relative inline-flex items-center justify-center w-12 h-12 rounded-full bg-white/95 backdrop-blur-md text-[#173D2B] border border-[#171D18]/12 shadow-lg shadow-[#173D2B]/15 hover:bg-[#173D2B] hover:text-white transition-all duration-200 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4D8B43]"

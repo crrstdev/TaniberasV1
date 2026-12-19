@@ -2,13 +2,21 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import { useReducedMotion } from 'motion/react';
-import { siteConfig, type ImpactMetric } from '@/data/site-config';
+import { useLocaleContext } from './LocaleContext';
+
+interface MetricItem {
+  id: string;
+  target: number;
+  suffix: string;
+  label: string;
+  detail: string;
+}
 
 function AnimatedCounter({
   metric,
   start,
 }: {
-  metric: ImpactMetric;
+  metric: MetricItem;
   start: boolean;
 }) {
   const prefersReducedMotion = useReducedMotion();
@@ -52,6 +60,7 @@ function AnimatedCounter({
 }
 
 export function ImpactNumbers() {
+  const { dict } = useLocaleContext();
   const sectionRef = useRef<HTMLElement | null>(null);
   const [hasEntered, setHasEntered] = useState(false);
 
@@ -86,21 +95,21 @@ export function ImpactNumbers() {
               id="impact-heading"
               className="text-2xl sm:text-3xl font-bold tracking-tight text-[#171D18]"
             >
-              Our Impact{' '}
-              <span className="text-[#171D18]/45 font-semibold">in Numbers</span>
+              {dict.impact.titleMain}{' '}
+              <span className="text-[#171D18]/45 font-semibold">
+                {dict.impact.titleAccent}
+              </span>
             </h2>
           </div>
           <div className="lg:col-span-6">
             <p className="text-sm text-[#171D18]/75 leading-relaxed max-w-xl">
-              Komitmen kami terhadap pertanian berkelanjutan terwujud melalui
-              kemitraan yang terukur, mendukung kesejahteraan petani lokal, dan
-              menjaga ketahanan pangan keluarga.
+              {dict.impact.subtitle}
             </p>
           </div>
         </div>
 
         <div className="mt-10 grid grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8">
-          {siteConfig.impactMetrics.map((metric) => (
+          {dict.impact.metrics.map((metric) => (
             <AnimatedCounter
               key={metric.id}
               metric={metric}
@@ -110,7 +119,7 @@ export function ImpactNumbers() {
         </div>
 
         <p className="mt-6 text-xs text-[#171D18]/55">
-          {siteConfig.impactFootnote}
+          {dict.impact.footnote}
         </p>
       </div>
     </section>

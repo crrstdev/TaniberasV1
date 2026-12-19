@@ -3,7 +3,7 @@
 import React from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import { Factory, ShieldCheck, Sprout, Truck } from 'lucide-react';
-import { WHY_CHOOSE_ITEMS } from '@/data/content';
+import { useLocaleContext } from './LocaleContext';
 
 const ICON_MAP = {
   'shield-check': ShieldCheck,
@@ -13,6 +13,7 @@ const ICON_MAP = {
 } as const;
 
 export function WhyChooseSection() {
+  const { dict } = useLocaleContext();
   const prefersReducedMotion = useReducedMotion();
 
   return (
@@ -24,25 +25,24 @@ export function WhyChooseSection() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
           <div className="lg:col-span-6">
             <p className="text-xs font-semibold tracking-wide text-[#4D8B43]">
-              Komitmen Mutu TaniBeras
+              {dict.whyChoose.eyebrow}
             </p>
             <h2
               id="why-choose-heading"
               className="mt-2 text-2xl sm:text-4xl font-bold tracking-tight text-[#171D18] text-balance"
             >
-              Why Choose TaniBeras?
+              {dict.whyChoose.title}
             </h2>
           </div>
           <div className="lg:col-span-6">
             <p className="text-sm sm:text-base text-[#171D18]/72 leading-relaxed max-w-xl">
-              Setiap butir beras melewati pengawasan mutu terpadu mulai dari
-              pemilihan gabah di lahan petani mitra hingga pengemasan higienis.
+              {dict.whyChoose.subtitle}
             </p>
           </div>
         </div>
 
         <div className="mt-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {WHY_CHOOSE_ITEMS.map((item, idx) => {
+          {dict.whyChoose.items.map((item, idx) => {
             const Icon = ICON_MAP[item.iconName];
             return (
               <motion.article

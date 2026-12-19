@@ -3,14 +3,22 @@
 import React from 'react';
 import Image from 'next/image';
 import { motion, useReducedMotion } from 'motion/react';
-import { GALLERY_ITEMS, type GalleryItem } from '@/data/content';
+import { useLocaleContext } from './LocaleContext';
+
+interface LocalizedGalleryItem {
+  id: string;
+  title: string;
+  description: string;
+  image: string;
+  imageAlt: string;
+}
 
 function GalleryCard({
   item,
   heightClass,
   index,
 }: {
-  item: GalleryItem;
+  item: LocalizedGalleryItem;
   heightClass: string;
   index: number;
 }) {
@@ -47,28 +55,26 @@ function GalleryCard({
 }
 
 export function AgricultureGallery() {
+  const { dict } = useLocaleContext();
   const [tallLeft, wideTopRight, smallMidRight, smallLowRight, wideBottomLeft, wideBottomRight] =
-    GALLERY_ITEMS;
+    dict.gallery.items;
 
   return (
     <section id="pertanian" className="py-20 sm:py-24 bg-white">
       <div className="max-w-7xl mx-auto px-4 sm:px-6">
         <div className="max-w-3xl mx-auto text-center">
           <h2 className="text-2xl sm:text-4xl font-bold tracking-tight leading-tight text-[#171D18] text-balance">
-            Showcasing the Beauty and Innovation of Sustainable Agriculture{' '}
+            {dict.gallery.titleMain}{' '}
             <span className="text-[#171D18]/45 font-semibold">
-              Through Real Indonesian Harvests
+              {dict.gallery.titleAccent}
             </span>
           </h2>
           <p className="mt-4 text-sm sm:text-base text-[#171D18]/70 leading-relaxed max-w-2xl mx-auto">
-            Melihat perjalanan hasil pertanian berkualitas dari proses penanaman
-            di hamparan sawah hingga menjadi beras pilihan siap santap.
+            {dict.gallery.subtitle}
           </p>
         </div>
 
-        {/* Asymmetric Masonry Grid matching reference */}
         <div className="mt-12 grid grid-cols-1 lg:grid-cols-12 gap-5">
-          {/* Left tall feature card */}
           {tallLeft && (
             <div className="lg:col-span-5">
               <GalleryCard
@@ -79,7 +85,6 @@ export function AgricultureGallery() {
             </div>
           )}
 
-          {/* Right stacked asymmetric grid */}
           <div className="lg:col-span-7 flex flex-col gap-5">
             {wideTopRight && (
               <GalleryCard
@@ -107,7 +112,6 @@ export function AgricultureGallery() {
             </div>
           </div>
 
-          {/* Bottom 2-column gallery row to showcase all 6 agriculture stages */}
           {wideBottomLeft && (
             <div className="lg:col-span-6">
               <GalleryCard

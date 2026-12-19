@@ -2,10 +2,11 @@
 
 import React, { useState } from 'react';
 import { ChevronDown } from 'lucide-react';
-import { FAQ_ITEMS } from '@/data/content';
+import { useLocaleContext } from './LocaleContext';
 
 export function FaqSection() {
-  const [openId, setOpenId] = useState<string>(FAQ_ITEMS[0]?.id ?? '');
+  const { dict } = useLocaleContext();
+  const [openId, setOpenId] = useState<string>(dict.faq.items[0]?.id ?? '');
 
   return (
     <section
@@ -16,22 +17,21 @@ export function FaqSection() {
       <div className="max-w-4xl mx-auto px-4 sm:px-6">
         <div className="text-center max-w-2xl mx-auto">
           <p className="text-xs font-semibold tracking-wide text-[#4D8B43]">
-            Pertanyaan Umum · Layanan Beras Malang
+            {dict.faq.eyebrow}
           </p>
           <h2
             id="faq-heading"
             className="mt-2 text-2xl sm:text-3xl font-bold tracking-tight text-[#171D18] text-balance"
           >
-            Pertanyaan Seputar Harga &amp; Pengiriman Beras Malang
+            {dict.faq.title}
           </h2>
           <p className="mt-3 text-sm sm:text-base text-[#171D18]/70 leading-relaxed">
-            Informasi lengkap mengenai varian beras Medium &amp; Super, kemasan
-            5 Kg / 10 Kg, dan cakupan pengiriman Kota maupun Kabupaten Malang.
+            {dict.faq.subtitle}
           </p>
         </div>
 
         <div className="mt-10 space-y-3">
-          {FAQ_ITEMS.map((item) => {
+          {dict.faq.items.map((item) => {
             const isOpen = openId === item.id;
             const panelId = `faq-panel-${item.id}`;
             const triggerId = `faq-trigger-${item.id}`;

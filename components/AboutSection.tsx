@@ -2,14 +2,17 @@
 
 import React from 'react';
 import Image from 'next/image';
+import Link from 'next/link';
 import { ArrowRight, Check } from 'lucide-react';
-import { ABOUT_CONTENT } from '@/data/content';
+import { useLocaleContext } from './LocaleContext';
 
 interface AboutSectionProps {
   onOpenOrderModal: () => void;
 }
 
 export function AboutSection({ onOpenOrderModal }: AboutSectionProps) {
+  const { locale, dict } = useLocaleContext();
+
   return (
     <section
       id="tentang-kami"
@@ -18,12 +21,11 @@ export function AboutSection({ onOpenOrderModal }: AboutSectionProps) {
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-stretch">
-          {/* Left Column: Agricultural & Farmer Photography */}
           <div className="lg:col-span-6 grid grid-cols-1 sm:grid-cols-12 gap-4 min-h-[380px]">
             <div className="sm:col-span-7 relative rounded-2xl overflow-hidden min-h-[280px] lg:h-full bg-[#173D2B]">
               <Image
                 src="/images/farmer-field.jpg"
-                alt="Petani mitra TaniBeras di hamparan sawah hijau subur"
+                alt={dict.about.farmerAlt}
                 fill
                 sizes="(max-width: 1024px) 100vw, 35vw"
                 referrerPolicy="no-referrer"
@@ -35,7 +37,7 @@ export function AboutSection({ onOpenOrderModal }: AboutSectionProps) {
               <div className="relative rounded-2xl overflow-hidden flex-1 min-h-[170px] bg-[#173D2B]">
                 <Image
                   src="/images/rice-milling.jpg"
-                  alt="Pengolahan gabah modern menjadi beras bersih berkualitas"
+                  alt={dict.about.millingAlt}
                   fill
                   sizes="(max-width: 1024px) 100vw, 20vw"
                   referrerPolicy="no-referrer"
@@ -44,40 +46,38 @@ export function AboutSection({ onOpenOrderModal }: AboutSectionProps) {
               </div>
               <div className="rounded-2xl bg-[#173D2B] text-white p-5 flex flex-col justify-between">
                 <p className="text-xs text-[#8BC34A] font-medium">
-                  Prinsip Kemitraan
+                  {dict.about.principleLabel}
                 </p>
                 <p className="mt-2 text-sm font-semibold leading-snug">
-                  Menjaga harga panen adil bagi petani sekaligus mutu terjamin
-                  bagi konsumen.
+                  {dict.about.principleBody}
                 </p>
               </div>
             </div>
           </div>
 
-          {/* Right Column: Brand Story & Commitments */}
           <div className="lg:col-span-6 flex flex-col justify-center">
             <p className="text-xs font-semibold tracking-wide text-[#4D8B43]">
-              {ABOUT_CONTENT.eyebrow}
+              {dict.about.eyebrow}
             </p>
             <h2
               id="about-heading"
               className="mt-2 text-2xl sm:text-4xl font-bold tracking-tight text-[#171D18] text-balance"
             >
-              {ABOUT_CONTENT.title}
+              {dict.about.title}
             </h2>
 
             <p className="mt-4 text-base font-medium text-[#173D2B] leading-relaxed">
-              {ABOUT_CONTENT.lead}
+              {dict.about.lead}
             </p>
 
             <div className="mt-4 space-y-3 text-sm sm:text-base text-[#171D18]/72 leading-relaxed">
-              {ABOUT_CONTENT.paragraphs.map((paragraph, idx) => (
+              {dict.about.paragraphs.map((paragraph, idx) => (
                 <p key={idx}>{paragraph}</p>
               ))}
             </div>
 
             <ul className="mt-6 space-y-2.5">
-              {ABOUT_CONTENT.highlights.map((item) => (
+              {dict.about.highlights.map((item) => (
                 <li
                   key={item}
                   className="flex items-start gap-2.5 text-sm font-medium text-[#171D18]"
@@ -96,15 +96,15 @@ export function AboutSection({ onOpenOrderModal }: AboutSectionProps) {
                 onClick={onOpenOrderModal}
                 className="inline-flex items-center gap-2.5 px-6 py-3 rounded-full bg-[#173D2B] hover:bg-[#1f513a] text-white text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4D8B43]"
               >
-                <span>Konsultasi Kebutuhan Beras</span>
+                <span>{dict.about.consultCta}</span>
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />
               </button>
-              <a
-                href="#produk"
+              <Link
+                href={`/${locale}/produk`}
                 className="text-sm font-semibold text-[#173D2B] hover:text-[#4D8B43] underline underline-offset-4 transition-colors"
               >
-                Lihat Koleksi Produk
-              </a>
+                {dict.about.viewProductsCta}
+              </Link>
             </div>
           </div>
         </div>
